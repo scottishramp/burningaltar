@@ -50,11 +50,18 @@ jobs:
             cp -R static/.well-known/. public/.well-known/
           fi
 
+      # Archive manually instead of actions/upload-pages-artifact, which excludes
+      # dot-directories such as .well-known from the Pages artifact.
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        run: |
+          tar --dereference --hard-dereference --directory ./public -cvf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@v4
         with:
-          path: ./public
-          include-hidden-files: true
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
   deploy:
     runs-on: ubuntu-latest

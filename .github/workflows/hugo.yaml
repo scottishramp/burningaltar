@@ -44,6 +44,11 @@ jobs:
       - name: Build
         run: |
           hugo --gc --minify
+          # Hugo skips dot-directories in static/, so copy .well-known explicitly.
+          if [ -d static/.well-known ]; then
+            mkdir -p public/.well-known
+            cp -R static/.well-known/. public/.well-known/
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
